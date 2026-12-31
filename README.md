@@ -1,6 +1,6 @@
 # House Planner
 
-A local floor-plan editor with a first-person walkthrough and optional Codex CLI proposals. No hosted account, in-app API keys or build step. This pilot explores layouts, not construction drawings.
+A local floor-plan editor with a first-person walkthrough and optional Codex CLI proposals. Built with React and TanStack Start. No hosted account or in-app API keys. This pilot explores layouts, not construction drawings.
 
 ## GitHub Pages
 
@@ -39,6 +39,20 @@ For chat, install the current [Codex CLI](https://developers.openai.com/codex/cl
 - The loopback server calls `codex exec` without a shell in a fresh temporary directory, with read-only sandboxing, user config ignored and structured output. Codex uses its existing authentication and contacts its model. The server validates proposed operations; the UI previews them on a copy before Apply. Missing CLI, malformed output, timeouts and changed base plans do not commit edits. Do not publish or proxy this server.
 - The CLI integration was tested with a controlled local executable, not a real signed-in session. If an installed CLI fails, check its version, login status, internet access and usage allowance. If 3D cannot start, enable browser hardware acceleration.
 
+## Project structure
+
+TanStack Start prerenders a data-free shell. The index route mounts the React planner in the browser. No plans or prompts go into the HTML. `npm start` automatically builds production assets, then runs the loopback server. Restart it after source edits. For a build without a listener, use `npm run build:local`.
+
+- `src/routes` and `src/Planner.jsx`: document, workspace and view selection.
+- `src/editor`: toolbar, dialogs, inspector, plan history and browser storage.
+- `src/plan`: geometry, validation, edits and proposals shared with the local server.
+- `src/drawing`: SVG layers, pointer tools, pan and zoom.
+- `src/walk`: lazy-loaded Three.js scene, movement, collision and minimap.
+- `src/assistant`: local request review, conversation and preview controls.
+- `server.js` and `server/`: origin and request checks, client asset serving, structured proposal schema and CLI execution.
+
+`npm run build` builds for `/house-planner/` and copies **only** the static client to `dist/` for Pages. Local builds use `.output/local/client/` and do not replace the Pages artifact. The local server permits Start's generated inline bootstrap by its exact content hash.
+
 ## Automated checks
 
 ```sh
@@ -47,5 +61,7 @@ npm run test:ui
 npm run build
 npm run test:pages
 ```
+
+For a side-by-side production comparison, follow the [runtime check](test/runtime.md). The scripts are included in `test/`.
 
 The browser suites require installed Google Chrome. Set `CHROME_PATH` to an absolute Chromium executable path if needed. Local app tests run on ephemeral loopback ports with an isolated PATH and test-only CLI fixture. They never use your Codex login. The fixture is not enabled by `npm start`. The Pages test serves just the built site under `/house-planner/` without the local API.

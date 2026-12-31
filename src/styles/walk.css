@@ -1,0 +1,59 @@
+#location:has(#minimap:not([hidden])) {
+  position: absolute;
+  right: 22px;
+  top: 78px;
+  width: clamp(144px, 24dvh, 220px);
+  pointer-events: none;
+  user-select: none;
+  background: #fffffff7;
+  border: 1px solid #ffffffbf;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 16px #1d33272b;
+}
+#minimap {
+  display: block;
+  width: 100%;
+  background: #f5f7f3;
+}
+#minimap:not([hidden]) + #stats {
+  position: static;
+  max-width: none;
+  padding: 9px 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: center;
+  color: var(--ink);
+}
+#mapBody rect {
+  fill: #fffeff;
+}
+#mapBody rect.current {
+  fill: #c3e5d8;
+}
+#mapBody .walls {
+  stroke: #344944;
+  stroke-width: 2.6;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+#mapBody .steps {
+  fill: #fff;
+  stroke: var(--brand);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 650px), (max-height: 550px) {
+  #location:has(#minimap:not([hidden])) {
+    right: 8px;
+    width: clamp(116px, 36vw, 150px);
+  }
+  #minimap:not([hidden]) + #stats {
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+}

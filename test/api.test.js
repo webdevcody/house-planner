@@ -4,8 +4,8 @@ import { copyFile, mkdtemp, chmod, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { planner } from '../server.js'
-import { ask } from '../codex.js'
-import { sample } from '../web/model.js'
+import { ask } from '../server/codex.js'
+import { sample } from '../src/plan/plans.js'
 import { request } from 'node:http'
 
 const app = planner(),
@@ -64,5 +64,18 @@ test('timeout and missing CLI yield actionable errors', async () => {
     assert.match((await (await post('add story')).json()).error, /not found/)
   } finally {
     process.env.PATH = saved
+  }
+})
+
+test('does not serve server files or arbitrary paths', async () => {
+  for (const path of [
+    '/server.js',
+    '/server/codex.js',
+    '/.output/local/server/server.js',
+    '/package.json',
+    '/src/routes/index.jsx',
+    '/assets/..%2Fserver.js',
+  ]) {
+    assert.equal((await fetch(origin + path)).status, 404)
   }
 })

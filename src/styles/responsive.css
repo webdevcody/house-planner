@@ -1,0 +1,95 @@
+@media (max-width: 950px) {
+  aside {
+    position: absolute;
+    right: 0;
+    top: 76px;
+    bottom: 0;
+    z-index: 5;
+    background: white;
+    max-width: 94vw;
+    box-shadow: -6px 0 20px #20332f12;
+  }
+  header {
+    padding: 0 12px;
+  }
+  #toggle {
+    font-size: 0;
+    gap: 0;
+    margin-left: 0;
+  }
+}
+@media (max-width: 650px) {
+  .brand > div + div,
+  #corner button {
+    font-size: 0;
+    gap: 0;
+  }
+  .brand > div + div {
+    display: none;
+  }
+  .switch button {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .switch button:before {
+    display: none;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+  }
+  nav {
+    gap: 0;
+  }
+  nav button:empty,
+  #toggle {
+    width: 32px;
+    padding: 6px;
+  }
+  #tools {
+    left: 8px;
+  }
+  .floors,
+  #stats {
+    left: 8px;
+  }
+  #corner,
+  #zoom {
+    right: 8px;
+  }
+  #stats {
+    max-width: 42%;
+  }
+  #walkBar {
+    font-size: 11px;
+  }
+}
+@media (max-height: 740px) {
+  #intro {
+    margin-top: 0;
+  }
+  #thread {
+    padding: 15px 20px;
+  }
+  #ideas {
+    gap: 6px;
+    margin-top: 12px;
+  }
+  #ideas button {
+    padding: 9px;
+  }
+  .mini {
+    display: none;
+  }
+  h1 {
+    font-size: 20px;
+    margin-top: 0;
+  }
+  footer {
+    padding: 10px 15px;
+  }
+  textarea {
+    height: 44px;
+  }
+}
