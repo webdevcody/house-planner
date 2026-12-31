@@ -29,6 +29,22 @@ try {
   await page.goto(`http://127.0.0.1:${app.address().port}`)
   const click = (s) => page.locator(s).click()
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('house-planner:v1')))
+  const mapPose = () =>
+    page.locator('#mapMarker').evaluate((marker) => {
+      const body = document.querySelector('#mapBody')
+      // Map back through the painted SVG, not the app's projection helper.
+      const pose = body.getCTM().inverse().multiply(marker.getCTM())
+      return {
+        x: pose.e,
+        y: pose.f,
+        heading: (Math.atan2(pose.b, pose.a) * 180) / Math.PI,
+        rooms: body.querySelectorAll('rect').length,
+        current: body.querySelector('rect.current').getAttribute('x'),
+        stairs: Boolean(body.querySelector('.steps')),
+        label: document.querySelector('#stats').textContent,
+      }
+    })
+  assert.equal(await page.isVisible('#minimap'), false)
   const send = async (prompt) => {
     await page.fill('textarea', prompt)
     await click('#send')
@@ -110,8 +126,18 @@ try {
     }
   }
   await click('#walk')
+  await page.waitForSelector('#mapBody rect.current')
+  const entry = await mapPose()
+  assert.equal(entry.rooms, 4)
+  assert.equal(entry.stairs, false)
+  assert.ok(Math.abs(entry.x - 9) < 0.01 && Math.abs(entry.y - 6) < 0.01)
+  assert.ok(Math.abs(Math.abs(entry.heading) - 180) < 0.01)
   await traverse('d', 'Office')
+  const officePose = await mapPose()
+  assert.ok(officePose.x < 0 && Math.abs(officePose.y - 6) < 0.01)
+  assert.equal(officePose.current, '-10')
   await click('#plan')
+  assert.equal(await page.isVisible('#minimap'), false)
   assert.ok((await page.textContent('#context')).includes('Office'))
   await page.locator('text=Kitchen').first().click()
   await click('#walk')
@@ -129,6 +155,11 @@ try {
   console.log('PASS office, attached garage, second story preserve existing geometry')
   await click('#walk')
   await page.waitForSelector('#stairs')
+  const upper = await mapPose()
+  assert.equal(upper.label, 'Floor 2 · Bedroom')
+  assert.equal(upper.rooms, 1)
+  assert.ok(upper.stairs)
+  assert.ok(Math.abs(upper.heading + 69) < 1)
   assert.equal(await page.isVisible('#drawing'), false)
   assert.ok(
     await page
@@ -137,12 +168,39 @@ try {
   )
   await click('#stairs')
   assert.equal(await page.textContent('#floor'), 'Floor 1')
+  await page.waitForSelector('#stairs')
+  const down = await mapPose()
+  assert.equal(down.label, 'Floor 1 · Living room')
+  assert.equal(down.rooms, 4)
+  assert.ok(down.stairs)
+  assert.ok(Math.abs(down.x - 9) < 0.01 && Math.abs(down.y - 6) < 0.01)
+  await page.mouse.move(400, 330)
+  await page.mouse.down()
+  await page.mouse.move(714, 375)
+  await page.mouse.up()
+  // From a south-facing start a quarter-turn to the right points west.
+  await page.waitForFunction(() => document.querySelector('#mapMarker').getCTM().b < 0)
+  const turned = await mapPose()
+  assert.ok(Math.abs(turned.heading + 90) < 1)
+  assert.ok(Math.abs(down.x - turned.x) < 0.01 && Math.abs(down.y - turned.y) < 0.01)
   await click('#stairs')
   assert.equal(await page.textContent('#floor'), 'Floor 2')
+  await page.waitForSelector('#stairs')
+  assert.equal((await mapPose()).rooms, 1)
   await click('#stairs')
   await page.keyboard.down('w')
   await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Kitchen'))
   await page.keyboard.up('w')
+  assert.ok((await mapPose()).y > 12)
+  await click('#lookHome')
+  await page.waitForFunction(() => {
+    const frame = document.querySelector('#mapBody').getCTM()
+    return (
+      Math.abs(frame.inverse().multiply(document.querySelector('#mapMarker').getCTM()).f - 17) <
+      0.01
+    )
+  })
+  console.log('PASS minimap live position, turns, room highlight, stairs and recenter')
   await click('#plan')
   assert.ok((await page.textContent('#context')).includes('Kitchen'))
   await click('#undo')
@@ -151,7 +209,10 @@ try {
   await page.reload()
   assert.deepEqual(await saved(), upstairs)
   console.log('PASS visible 3D, stairs both ways, walk through door, undo, redo and reload')
+  await click('#walk')
+  await page.waitForSelector('#stairs')
   await preview('Remove Floor 2')
+  assert.equal((await mapPose()).stairs, false)
   await click('#apply')
   await click('#cancel')
   assert.deepEqual(await saved(), upstairs)
@@ -160,6 +221,9 @@ try {
   assert.deepEqual(await saved(), base)
   await click('#undo')
   assert.deepEqual(await saved(), upstairs)
+  await page.waitForSelector('#stairs')
+  assert.equal((await mapPose()).stairs, true)
+  await click('#plan')
   console.log('PASS destructive floor removal requires confirmation and can be undone')
   await click('#files')
   await click('#sample')
@@ -203,6 +267,21 @@ try {
   await click('#toggle')
   await click('#collapse')
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+  await click('#walk')
+  await page.waitForSelector('#mapBody rect.current')
+  assert.equal((await mapPose()).label, 'Floor 1 · Study')
+  const map = await page.locator('#location').boundingBox()
+  const controls = await page.locator('#walkBar').boundingBox()
+  assert.ok(map.x >= 0 && map.x + map.width <= 390 && map.y + map.height < controls.y)
+  assert.ok(
+    await page.evaluate(() => {
+      const rect = document.querySelector('#minimap').getBoundingClientRect()
+      return document.elementFromPoint(rect.x + 5, rect.y + 5).matches('#scene canvas')
+    }),
+  )
+  await click('#plan')
+  assert.equal(await page.isVisible('#minimap'), false)
+  console.log('PASS updated map after preview and undo, narrow viewport and pointer routing')
   assert.deepEqual(errors, [])
   console.log('PASS manual resize, floor add/remove, draw, rename, door, zoom and narrow layout')
 } finally {

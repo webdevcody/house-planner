@@ -13,7 +13,7 @@ const assets = new Map([
       'font/woff2',
     ],
   ],
-  ...['app', 'model', 'walk', 'drawing'].map((s) => [
+  ...['app', 'model', 'walk', 'drawing', 'minimap'].map((s) => [
     `/${s}.js`,
     [`web/${s}.js`, 'text/javascript'],
   ]),

@@ -18,8 +18,9 @@ for (const name of await readdir('dist', { recursive: true })) {
   if (name === 'icons') continue
   assert.match(
     name,
-    /^(index\.html|app\.css|(app|model|drawing|walk|three\.core|three\.module)\.js|manrope\.woff2|LICENSES\.txt|icons\/[\w-]+\.svg)$/,
+    /^(index\.html|[a-z][\w-]*\.(css|js)|three\.(core|module)\.js|manrope\.woff2|LICENSES\.txt|icons\/[\w-]+\.svg)$/,
   )
+  assert.ok(!['server.js', 'codex.js'].includes(name), `Local-only asset: ${name}`)
   files.set(prefix + name, await readFile(`dist/${name}`))
 }
 assert.ok(files.has(prefix + 'LICENSES.txt'))
@@ -51,6 +52,7 @@ try {
   const click = (selector) => page.locator(selector).click()
   const response = await page.goto(url)
   assert.equal(response.status(), 200)
+  assert.deepEqual(errors, [])
   assert.equal(await page.locator('link[rel="icon"]').evaluate((el) => el.href), url + 'icons/house.svg')
   await click('#toggle')
   await page.getByRole('heading', { name: 'Assistant runs locally' }).waitFor()
@@ -63,12 +65,14 @@ try {
   await page.getByText('Studio', { exact: true }).waitFor()
   await click('#walk')
   await page.waitForSelector('#scene canvas')
+  await page.waitForSelector('#mapBody rect.current')
   assert.match(await page.textContent('#stats'), /Studio/)
   await page.keyboard.down('w')
   await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Kitchen'))
   await page.keyboard.up('w')
   await click('#plan')
   await page.waitForSelector('#drawing')
+  assert.equal(await page.isVisible('#minimap'), false)
   await page.setViewportSize({ width: 390, height: 755 })
   await click('#toggle')
   await page.getByRole('link', { name: 'Local setup instructions' }).waitFor()
@@ -76,7 +80,7 @@ try {
   assert.equal(await page.isVisible('#dialog'), false)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
   assert.deepEqual(errors, [])
-  console.log('PASS Pages subpath, local-only Assistant, editing, reload and 3D walkthrough')
+  console.log('PASS Pages subpath, local-only Assistant, editing, reload, 3D walkthrough and minimap')
 } finally {
   await browser?.close()
   site.close()

@@ -1,12 +1,18 @@
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 
 const out = new URL('./dist/', import.meta.url)
 await rm(out, { recursive: true, force: true })
 await mkdir(new URL('icons/', out), { recursive: true })
 const copy = (source, name) => copyFile(source, new URL(name, out))
 
-for (const name of ['index.html', 'app.css', 'app.js', 'model.js', 'drawing.js', 'walk.js'])
+const icons = new Set()
+for (const entry of await readdir('web', { withFileTypes: true })) {
+  const { name } = entry
+  if (!entry.isFile() || !/^(index\.html|[a-z][\w-]*\.(js|css))$/.test(name)) continue
   await copy(`web/${name}`, name)
+  const source = await readFile(`web/${name}`, 'utf8')
+  for (const [, icon] of source.matchAll(/data-icon="([a-z0-9-]+)"/g)) icons.add(icon)
+}
 for (const name of ['three.module.js', 'three.core.js'])
   await copy(`node_modules/three/build/${name}`, name)
 await copy(
@@ -14,11 +20,6 @@ await copy(
   'manrope.woff2',
 )
 
-const icons = new Set()
-for (const file of ['web/index.html', 'web/app.js']) {
-  const source = await readFile(file, 'utf8')
-  for (const [, name] of source.matchAll(/data-icon="([a-z0-9-]+)"/g)) icons.add(name)
-}
 for (const name of icons)
   await copy(`node_modules/lucide-static/icons/${name}.svg`, `icons/${name}.svg`)
 

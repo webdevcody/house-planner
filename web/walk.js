@@ -1,5 +1,6 @@
 import * as THREE from './three.module.js'
 import { at, walls, center } from './model.js'
+import { minimap } from './minimap.js'
 
 export function walkthrough(host, onRoom, onLanding) {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -7,6 +8,8 @@ export function walkthrough(host, onRoom, onLanding) {
   const canvas = renderer.domElement
   host.append(canvas)
   const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 400)
+  const forward = new THREE.Vector3()
+  const map = minimap(document.querySelector('#minimap'))
   camera.rotation.order = 'YXZ'
   let scene, plan, floor, segments, room, yaw, pitch, drag, frame, last
   const keys = new Set()
@@ -37,6 +40,7 @@ export function walkthrough(host, onRoom, onLanding) {
     sun.position.set(6, 8, 4)
     scene.add(sun)
     segments = walls(plan, floor)
+    map.draw(plan, floor, segments)
     for (const r of plan.rooms.filter((r) => r.floor === floor)) {
       const { x, y } = center(r)
       const garage = /garage/i.test(r.name)
@@ -107,6 +111,7 @@ export function walkthrough(host, onRoom, onLanding) {
       Boolean(plan.stairs && Math.hypot(pos.x - plan.stairs.x, pos.z - plan.stairs.y) < 3.2),
     )
     camera.rotation.set(pitch, yaw + Math.PI, 0, 'YXZ')
+    map.track(room, pos, camera.getWorldDirection(forward))
     renderer.render(scene, camera)
     frame = requestAnimationFrame(loop)
   }

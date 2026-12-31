@@ -50,7 +50,18 @@
           <button id="files" data-icon="house" title="Plan options">My house</button>
         </div>
         <section hidden id="inspector" class="float"></section>
-        <div id="stats"></div>
+        <div id="location">
+          <svg id="minimap" hidden viewBox="0 0 200 166" role="img" aria-labelledby="stats">
+            <title>Current floor, facing direction and position</title>
+            <g id="mapBody"></g>
+            <g id="mapMarker" stroke="white" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M0 -17L7 -7L0 -9L-7 -7Z" fill="#a7390d" />
+              <circle r="6.5" fill="#d54c14" />
+              <circle r="2" fill="white" stroke="none" />
+            </g>
+          </svg>
+          <div id="stats"></div>
+        </div>
         <div id="zoom" class="float">
           <button id="minus" data-icon="minus" title="Zoom out"></button
           ><span id="percent">100%</span>
