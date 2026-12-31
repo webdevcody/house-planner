@@ -1,6 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sample, validate, propose, walls, removeRoom, unreachable } from '../web/model.js'
+import { sample } from '../src/plan/plans.js'
+import { validate } from '../src/plan/validation.js'
+import { propose } from '../src/plan/proposals.js'
+import { walls, unreachable } from '../src/plan/layout.js'
+import { removeRoom } from '../src/plan/edits.js'
 
 const apply = (plan, kind, extras = {}) =>
   propose(plan, {

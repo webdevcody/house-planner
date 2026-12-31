@@ -1,0 +1,162 @@
+aside {
+  width: clamp(330px, 27vw, 405px);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.asideTitle {
+  padding: 16px 21px;
+  font-size: 15px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--line);
+}
+.asideTitle i {
+  color: var(--brand);
+}
+#collapse {
+  margin-left: auto;
+  color: var(--muted);
+}
+#thread {
+  padding: 24px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+#intro {
+  margin-top: clamp(4px, 5vh, 68px);
+}
+.mini {
+  background: var(--soft);
+  color: var(--brand);
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.mini i:before {
+  width: 24px;
+  height: 24px;
+}
+h1,
+h2 {
+  font-size: 24px;
+  line-height: 1.28;
+  letter-spacing: -0.9px;
+  margin: 18px 0 8px;
+}
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+p {
+  margin: 8px 0 16px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+#ideas {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+#ideas button {
+  border: 1px solid var(--line);
+  justify-content: flex-start;
+  padding: 13px 14px;
+  gap: 12px;
+  border-radius: 11px;
+}
+#ideas button:before {
+  color: var(--brand);
+}
+#ideas button:after {
+  content: '↗';
+  margin-left: auto;
+  color: #86958e;
+  font-size: 15px;
+}
+footer {
+  padding: 16px 20px 20px;
+  text-align: center;
+}
+footer > small {
+  display: block;
+  margin-top: 12px;
+  font-size: 11px;
+}
+#composer {
+  padding: 12px 13px;
+  border: 1px solid #c9d5cd;
+  box-shadow: var(--shadow);
+  border-radius: 15px;
+  text-align: left;
+}
+#composer:focus-within {
+  border-color: var(--brand);
+}
+#context {
+  display: inline-block;
+  background: #f0f4ef;
+  border-radius: 6px;
+  padding: 4px 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#composer div {
+  justify-content: space-between;
+}
+#composer span {
+  font-size: 12px;
+  font-weight: 700;
+  gap: 5px;
+}
+#composer span i:before {
+  width: 15px;
+  height: 15px;
+}
+textarea {
+  width: 100%;
+  border: none;
+  resize: none;
+  outline: none !important;
+  margin: 7px 0;
+  line-height: 1.5;
+}
+#send {
+  border-radius: 10px;
+}
+#conversation,
+#review {
+  overflow-wrap: anywhere;
+}
+.bubble {
+  margin-left: 10%;
+  border-radius: 12px 12px 2px 12px;
+  padding: 12px;
+  background: #eef3ef;
+  font-weight: 600;
+}
+.response {
+  margin: 14px 0 24px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+#review:not(:empty) {
+  border: 1px solid #bad2c8;
+  background: #f4faf6;
+  border-radius: 12px;
+  padding: 15px;
+}
+#review ul {
+  font-size: 13px;
+  padding-left: 18px;
+  line-height: 1.7;
+}
+#review .actions {
+  gap: 0;
+  flex-wrap: wrap;
+}
+#review .actions button {
+  padding: 8px;
+}

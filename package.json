@@ -8,17 +8,26 @@
   },
   "scripts": {
     "start": "node server.js",
-    "build": "node build-pages.js",
+    "build": "node build.js --pages",
     "test": "node --test test/*.test.js",
     "test:ui": "node test/browser.js",
-    "test:pages": "node test/pages.js"
+    "test:pages": "node test/pages.js",
+    "build:local": "node build.js",
+    "pretest:ui": "npm run build:local",
+    "prestart": "npm run build:local"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
     "lucide-static": "1.98.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "three": "0.188.0"
   },
   "devDependencies": {
-    "playwright-core": "1.66.1"
+    "@vitejs/plugin-react": "6.4.0",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
   }
 }

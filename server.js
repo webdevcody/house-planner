@@ -1,27 +1,8 @@
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { serveAsset, scriptSources } from './server/assets.js'
 import { pathToFileURL } from 'node:url'
-import { ask, checkRequest } from './codex.js'
-
-const assets = new Map([
-  ['/', ['web/index.html', 'text/html']],
-  ['/app.css', ['web/app.css', 'text/css']],
-  [
-    '/manrope.woff2',
-    [
-      'node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',
-      'font/woff2',
-    ],
-  ],
-  ...['app', 'model', 'walk', 'drawing', 'minimap'].map((s) => [
-    `/${s}.js`,
-    [`web/${s}.js`, 'text/javascript'],
-  ]),
-  ...['three.module', 'three.core'].map((s) => [
-    `/${s}.js`,
-    [`node_modules/three/build/${s}.js`, 'text/javascript'],
-  ]),
-])
+import { ask } from './server/codex.js'
+import { checkRequest } from './server/schema.js'
 
 export function planner() {
   let busy = false
@@ -32,8 +13,7 @@ export function planner() {
         'Content-Type': type,
         'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'no-store',
-        'Content-Security-Policy':
-          "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        'Content-Security-Policy': `default-src 'self'; script-src 'self' ${type === 'text/html' ? scriptSources(content.toString()) : ''}; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`,
         'Cross-Origin-Resource-Policy': 'same-origin',
         'Referrer-Policy': 'no-referrer',
       })
@@ -45,18 +25,7 @@ export function planner() {
       (req.headers.origin && req.headers.origin !== `http://${host}`)
     )
       return fail(403, 'Local requests only.')
-    if (req.method === 'GET') {
-      let asset = assets.get(req.url)
-      if (/^\/icons\/[a-z0-9-]+\.svg$/.test(req.url))
-        asset = [`node_modules/lucide-static${req.url}`, 'image/svg+xml']
-      if (!asset) return fail(404, 'Not found.')
-      try {
-        reply(200, await readFile(new URL(asset[0], import.meta.url)), asset[1])
-      } catch {
-        fail(404, 'Asset unavailable. Run npm ci.')
-      }
-      return
-    }
+    if (req.method === 'GET') return serveAsset(req.url, reply)
     if (req.method !== 'POST' || req.url !== '/api/proposal')
       return fail(405, 'Unsupported request.')
     if (

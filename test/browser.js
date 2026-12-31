@@ -1,3 +1,5 @@
+import { checkDelayedEdits, checkBlankHistory } from './transitions.js'
+import { checkRecovery } from './recovery.js'
 import assert from 'node:assert/strict'
 import { chmod, copyFile, mkdtemp, rm, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -26,7 +28,26 @@ try {
   // Use a closed PATH, so a failed fixture install can never invoke a paid session.
   process.env.PATH = folder
   await symlink(process.execPath, join(folder, 'node'))
-  await page.goto(`http://127.0.0.1:${app.address().port}`)
+  await page.addInitScript(() => {
+    window.cspErrors = []
+    document.addEventListener('securitypolicyviolation', (event) => {
+      window.cspErrors.push(event.violatedDirective)
+    })
+  })
+  const shell = await page.goto(`http://127.0.0.1:${app.address().port}`)
+  const policy = shell.headers()['content-security-policy']
+  const scripts = policy.split(';').find((part) => part.trim().startsWith('script-src'))
+  assert.match(scripts, /'self' 'sha256-/)
+  assert.doesNotMatch(scripts, /unsafe-inline|unsafe-eval/)
+  await page.waitForSelector('#drawing [data-room]')
+  assert.deepEqual(await page.evaluate(() => window.cspErrors), [])
+  assert.equal(
+    await page.evaluate(() =>
+      performance.getEntriesByType('resource').some(({ name }) => name.includes('WalkView-')),
+    ),
+    false,
+  )
+  console.log('PASS restricted CSP and deferred 3D download')
   const click = (s) => page.locator(s).click()
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('house-planner:v1')))
   const mapPose = () =>
@@ -77,6 +98,7 @@ try {
   assert.equal(await page.textContent('#floor'), 'Floor 1')
   assert.equal(await saved(), null)
   console.log('PASS failed, clarified, revised and discarded edits leave no changes')
+  await checkDelayedEdits(page, send, saved)
   let release
   const hold = new Promise((resolve) => {
     release = resolve
@@ -282,6 +304,9 @@ try {
   await click('#plan')
   assert.equal(await page.isVisible('#minimap'), false)
   console.log('PASS updated map after preview and undo, narrow viewport and pointer routing')
+  await page.setViewportSize({ width: 1360, height: 850 })
+  await checkBlankHistory(page)
+  await checkRecovery(page)
   assert.deepEqual(errors, [])
   console.log('PASS manual resize, floor add/remove, draw, rename, door, zoom and narrow layout')
 } finally {

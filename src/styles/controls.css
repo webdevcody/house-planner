@@ -1,0 +1,80 @@
+#zoom {
+  right: 22px;
+  gap: 1px;
+}
+#percent {
+  min-width: 43px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+#fit {
+  border-left: 1px solid var(--line);
+  border-radius: 0 7px 7px 0;
+}
+#guide,
+#toast,
+#walkBar {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  z-index: 2;
+}
+#walkBar {
+  bottom: 22px;
+  width: max-content;
+  gap: 14px;
+  padding: 7px 12px;
+}
+#guide,
+#toast {
+  padding: 10px 16px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: white;
+  pointer-events: none;
+  width: max-content;
+}
+#guide {
+  top: 80px;
+}
+#toast {
+  bottom: 85px;
+}
+#inspector {
+  top: 78px;
+  right: 22px;
+  width: 215px;
+  padding: 16px;
+  z-index: 1;
+}
+#inspector .row,
+.actions {
+  justify-content: space-between;
+}
+#inspector button:empty {
+  min-height: 26px;
+  width: 26px;
+}
+label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 0;
+  margin: 7px 0;
+}
+input {
+  margin: 5px 0;
+  width: 100%;
+  padding: 8px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+}

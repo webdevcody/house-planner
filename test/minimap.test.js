@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { heading, mapFrame } from '../web/minimap.js'
+import { heading, mapFrame } from '../src/walk/minimap.js'
 
 test('minimap keeps a fixed orientation and leaves room for the marker on every edge', () => {
   for (const [w, h] of [

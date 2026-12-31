@@ -1,0 +1,109 @@
+@font-face {
+  font-family: Manrope;
+  src: url(@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2);
+  font-weight: 200 800;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  font:
+    14px Manrope,
+    system-ui,
+    sans-serif;
+  color: #20332f;
+  --ink: #20332f;
+  --brand: #175c4e;
+  --soft: #e5f2ec;
+  --line: #dce4de;
+  --muted: #62746e;
+  --shadow: 0 2px 7px #1e362512, 0 1px 2px #17352808;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #fff;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.asideTitle,
+nav,
+.switch,
+.brand,
+.floors,
+#zoom,
+#walkBar,
+#composer div,
+#composer span,
+.actions,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button {
+  border: none;
+  background: transparent;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px 11px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+button:empty {
+  width: 36px;
+  padding: 8px;
+}
+button:hover:not(:disabled) {
+  background: #eff4f1;
+}
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid #298769;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+[data-icon]::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  mask: var(--icon) center/contain no-repeat;
+  background: currentColor;
+}
+button.primary,
+#tools button.active {
+  background: var(--brand);
+  color: #fff;
+}
+button.primary:hover:not(:disabled),
+#tools button.active:hover {
+  background: #10473d;
+}
+button.danger {
+  color: #ac4530;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 85%;
+  margin: 6px auto;
+}

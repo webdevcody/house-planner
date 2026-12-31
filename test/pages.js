@@ -15,17 +15,21 @@ const types = {
 const prefix = '/house-planner/'
 const files = new Map()
 for (const name of await readdir('dist', { recursive: true })) {
-  if (name === 'icons') continue
+  if (name === 'icons' || name === 'assets') continue
   assert.match(
     name,
-    /^(index\.html|[a-z][\w-]*\.(css|js)|three\.(core|module)\.js|manrope\.woff2|LICENSES\.txt|icons\/[\w-]+\.svg)$/,
+    /^(index\.html|assets\/[\w-]+\.(css|js|woff2)|LICENSES\.txt|icons\/[\w-]+\.svg)$/,
   )
   assert.ok(!['server.js', 'codex.js'].includes(name), `Local-only asset: ${name}`)
-  files.set(prefix + name, await readFile(`dist/${name}`))
+  const body = await readFile(`dist/${name}`)
+  if (name.endsWith('.js'))
+    assert.doesNotMatch(body.toString(), /node:child_process|--output-last-message|\/api\/proposal/)
+  files.set(prefix + name, body)
 }
 assert.ok(files.has(prefix + 'LICENSES.txt'))
 const site = createServer((req, res) => {
-  const path = req.url === prefix ? prefix + 'index.html' : req.url
+  const pathname = req.url.split('?')[0]
+  const path = pathname === prefix ? prefix + 'index.html' : pathname
   if (req.method !== 'GET' || !files.has(path)) return res.writeHead(404).end()
   res.writeHead(200, { 'Content-Type': types[extname(path)] })
   res.end(files.get(path))
@@ -53,7 +57,10 @@ try {
   const response = await page.goto(url)
   assert.equal(response.status(), 200)
   assert.deepEqual(errors, [])
-  assert.equal(await page.locator('link[rel="icon"]').evaluate((el) => el.href), url + 'icons/house.svg')
+  assert.equal(
+    await page.locator('link[rel="icon"]').evaluate((el) => el.href),
+    url + 'icons/house.svg',
+  )
   await click('#toggle')
   await page.getByRole('heading', { name: 'Assistant runs locally' }).waitFor()
   assert.equal(await page.isVisible('#composer'), false)
@@ -63,6 +70,12 @@ try {
   await click('#inspector .primary')
   await page.reload()
   await page.getByText('Studio', { exact: true }).waitFor()
+  const explicit = await page.goto(url + 'index.html?from=bookmark#plan')
+  assert.equal(explicit.status(), 200)
+  await page.getByText('Studio', { exact: true }).waitFor()
+  assert.equal(page.url(), url + '?from=bookmark#plan')
+  assert.equal(await page.isVisible('#composer'), false)
+  console.log('PASS explicit Pages index opens the saved plan and preserves search and hash')
   await click('#walk')
   await page.waitForSelector('#scene canvas')
   await page.waitForSelector('#mapBody rect.current')
@@ -80,7 +93,9 @@ try {
   assert.equal(await page.isVisible('#dialog'), false)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
   assert.deepEqual(errors, [])
-  console.log('PASS Pages subpath, local-only Assistant, editing, reload, 3D walkthrough and minimap')
+  console.log(
+    'PASS Pages subpath, local-only Assistant, editing, reload, 3D walkthrough and minimap',
+  )
 } finally {
   await browser?.close()
   site.close()
