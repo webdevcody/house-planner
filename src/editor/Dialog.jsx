@@ -13,6 +13,14 @@ export function Dialog({ editor }) {
     ref.current.showModal()
   }, [])
   const close = () => setDialog(null)
+  // A pending assistant response can put the editor into review while a dialog is open.
+  const openedReview = useRef(editor.review)
+  function accept(action) {
+    close()
+    if (openedReview.current !== editor.review)
+      return editor.notify('Apply or discard the preview first.')
+    action()
+  }
   const { title, description, confirm, label = 'Remove', request } = dialog
   return (
     <dialog id="dialog" ref={ref} onCancel={close}>
@@ -54,37 +62,25 @@ export function Dialog({ editor }) {
         </button>
         {dialog.files && (
           <>
-            <button
-              id="sample"
-              onClick={() => {
-                close()
-                commit(sample(), 1)
-              }}
-            >
+            <button id="sample" onClick={() => accept(() => commit(sample(), 1))}>
               Load sample
             </button>
             <button
               id="new"
               className="primary"
-              onClick={() => {
-                close()
-                commit(empty(), 1)
-                chooseTool('room')
-              }}
+              onClick={() =>
+                accept(() => {
+                  commit(empty(), 1)
+                  chooseTool('room')
+                })
+              }
             >
               Start blank
             </button>
           </>
         )}
         {confirm && (
-          <button
-            id="confirm"
-            className="primary"
-            onClick={() => {
-              close()
-              confirm()
-            }}
-          >
+          <button id="confirm" className="primary" onClick={() => accept(confirm)}>
             {label}
           </button>
         )}

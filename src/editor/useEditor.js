@@ -25,6 +25,9 @@ export function useEditor() {
   const floor = plan.stairs ? selection.floor : 1
   const rooms = useMemo(() => plan.rooms.filter((r) => r.floor === floor), [plan, floor])
   const walking = walk && rooms.length > 0
+  useEffect(() => {
+    if (!rooms.length) setWalk(false)
+  }, [rooms.length])
   const current = rooms.find((r) => r.id === selection.id) ?? (walking ? rooms[0] : null)
 
   function chooseTool(next) {
@@ -48,7 +51,6 @@ export function useEditor() {
     history.commit(next)
     setReview(null)
     navigate(atFloor, id)
-    if (!next.rooms.length) setWalk(false)
     setInspecting(inspect)
   }
 

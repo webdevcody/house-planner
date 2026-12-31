@@ -28,7 +28,8 @@ for (const name of await readdir('dist', { recursive: true })) {
 }
 assert.ok(files.has(prefix + 'LICENSES.txt'))
 const site = createServer((req, res) => {
-  const path = req.url === prefix ? prefix + 'index.html' : req.url
+  const pathname = req.url.split('?')[0]
+  const path = pathname === prefix ? prefix + 'index.html' : pathname
   if (req.method !== 'GET' || !files.has(path)) return res.writeHead(404).end()
   res.writeHead(200, { 'Content-Type': types[extname(path)] })
   res.end(files.get(path))
@@ -69,6 +70,12 @@ try {
   await click('#inspector .primary')
   await page.reload()
   await page.getByText('Studio', { exact: true }).waitFor()
+  const explicit = await page.goto(url + 'index.html?from=bookmark#plan')
+  assert.equal(explicit.status(), 200)
+  await page.getByText('Studio', { exact: true }).waitFor()
+  assert.equal(page.url(), url + '?from=bookmark#plan')
+  assert.equal(await page.isVisible('#composer'), false)
+  console.log('PASS explicit Pages index opens the saved plan and preserves search and hash')
   await click('#walk')
   await page.waitForSelector('#scene canvas')
   await page.waitForSelector('#mapBody rect.current')

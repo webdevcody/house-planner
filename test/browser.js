@@ -1,3 +1,4 @@
+import { checkDelayedEdits, checkBlankHistory } from './transitions.js'
 import { checkRecovery } from './recovery.js'
 import assert from 'node:assert/strict'
 import { chmod, copyFile, mkdtemp, rm, symlink } from 'node:fs/promises'
@@ -97,6 +98,7 @@ try {
   assert.equal(await page.textContent('#floor'), 'Floor 1')
   assert.equal(await saved(), null)
   console.log('PASS failed, clarified, revised and discarded edits leave no changes')
+  await checkDelayedEdits(page, send, saved)
   let release
   const hold = new Promise((resolve) => {
     release = resolve
@@ -302,6 +304,8 @@ try {
   await click('#plan')
   assert.equal(await page.isVisible('#minimap'), false)
   console.log('PASS updated map after preview and undo, narrow viewport and pointer routing')
+  await page.setViewportSize({ width: 1360, height: 850 })
+  await checkBlankHistory(page)
   await checkRecovery(page)
   assert.deepEqual(errors, [])
   console.log('PASS manual resize, floor add/remove, draw, rename, door, zoom and narrow layout')
