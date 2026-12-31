@@ -25,6 +25,7 @@ For chat, install the current [Codex CLI](https://developers.openai.com/codex/cl
 
 ## Controls and limits
 
+- In **3D Walk**, the upper-right minimap stays aligned with the 2D plan. The orange dot marks your position, the arrow points where you face, and the highlighted room matches the floor and room label. Gaps are doorways and striped rectangles are stair landings. Change floors at the stairs or with the floor menu.
 - Select a room to rename, resize or delete it. Width and depth extend from its northwest corner. Full shared edges move together. Sizes use ½ ft increments, 4–100 ft per dimension. Draw rooms by dragging. Click a wall to place a 3 ft door or 8 ft vehicle opening. Select an opening to remove it. Use Pan, the mouse wheel or Fit to navigate.
 - Use **Floor 1 → Add floor 2** for manual stairs over the selected room or first ground-floor room. Choose a floor to inspect it. In 3D use WASD or arrows, drag to look and use the stair button near a landing. Stairs switch floors; there is no continuous climb. Walls block movement. Decorative furnishings do not. Exterior openings are visible but walking is limited to the interior.
 - One house autosaves to this browser's local storage. Undo/redo is in memory for the current tab. Use one tab, not concurrent edits across tabs. Clearing site data removes the saved plan. The app does not export files or sync plans.

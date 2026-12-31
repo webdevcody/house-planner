@@ -132,6 +132,7 @@ function render(reset = true, landing = false) {
   if (!current()) selected = null
   if (walking && !rooms().length) walking = false
   show('#scene', walking)
+  show('#minimap', walking)
   show('#drawing', !walking)
   for (const id of ['#tools', '#zoom']) show(id, !walking)
   show('#walkBar', walking)
