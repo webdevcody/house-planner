@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>House Planner</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 32 32"><path d="M4 26V14L16 4l12 10v12H17V16h-6v10Z" /></svg>
+        </div>
+        <div><strong>House Planner</strong><small id="status">Saved locally</small></div>
+      </div>
+      <div class="switch">
+        <button id="plan" data-icon="grid-2x2" class="active">2D Plan</button
+        ><button id="walk" data-icon="box">3D Walk</button>
+      </div>
+      <nav>
+        <button data-icon="undo-2" title="Undo" id="undo"></button
+        ><button data-icon="redo-2" title="Redo" id="redo"></button>
+        <button id="toggle" data-icon="panel-right" title="Toggle assistant">Assistant</button>
+      </nav>
+    </header>
+    <main>
+      <section id="stage" aria-label="House workspace">
+        <svg id="drawing" xmlns="http://www.w3.org/2000/svg" aria-label="2D floor plan"></svg>
+        <div hidden id="scene"></div>
+        <div class="floors float">
+          <button id="floor" data-icon="layers-2">Floor 1</button>
+          <div id="floorMenu" hidden></div>
+        </div>
+        <div id="tools" class="float">
+          <button
+            data-icon="mouse-pointer-2"
+            title="Select or edit"
+            data-tool="select"
+            class="active"
+          ></button>
+          <button data-icon="hand" title="Pan" data-tool="pan"></button>
+          <hr />
+          <button data-icon="square-plus" title="Draw room" data-tool="room"></button>
+          <button data-icon="door-open" title="Place door" data-tool="door"></button>
+          <button data-icon="car-front" title="Vehicle opening" data-tool="vehicle"></button>
+        </div>
+        <div id="corner" class="float">
+          <button id="files" data-icon="house" title="Plan options">My house</button>
+        </div>
+        <section hidden id="inspector" class="float"></section>
+        <div id="stats"></div>
+        <div id="zoom" class="float">
+          <button id="minus" data-icon="minus" title="Zoom out"></button
+          ><span id="percent">100%</span>
+          <button id="plus" data-icon="plus" title="Zoom in"></button>
+          <button id="fit" data-icon="scan" title="Fit plan"></button>
+        </div>
+        <div id="guide" hidden></div>
+        <div id="walkBar" class="float" hidden>
+          <button id="lookHome" data-icon="crosshair" title="Recenter view"></button>
+          <span>WASD to move · Drag to look</span>
+          <button id="stairs" class="primary" hidden></button>
+        </div>
+        <div id="toast" hidden role="status"></div>
+      </section>
+      <aside>
+        <div class="asideTitle">
+          <i data-icon="sparkles"></i>Plan assistant<button
+            id="collapse"
+            title="Close assistant"
+            data-icon="x"
+          ></button>
+        </div>
+        <section id="thread" aria-live="polite">
+          <div id="intro">
+            <div class="mini"><i data-icon="sparkles"></i></div>
+            <h1>What would you like<br />to change?</h1>
+            <p>Describe an edit. Review it on your plan before applying it.</p>
+            <div id="ideas">
+              <button
+                data-icon="layers-2"
+                data-prompt="Add a second story above the living room with a bedroom and stairs."
+              >
+                Add a second story
+              </button>
+              <button
+                data-icon="car-front"
+                data-prompt="Attach a 12 × 20 ft garage east of the kitchen."
+              >
+                Attach a garage
+              </button>
+              <button
+                data-icon="armchair"
+                data-prompt="Add a 10 × 12 ft office west of the living room."
+              >
+                Add a home office
+              </button>
+            </div>
+          </div>
+          <div id="conversation"></div>
+          <div id="review"></div>
+        </section>
+        <footer>
+          <form id="composer">
+            <small id="context"></small>
+            <textarea
+              rows="3"
+              maxlength="1200"
+              aria-label="Ask Codex"
+              placeholder="Describe your change…"
+            ></textarea>
+            <div>
+              <span><i data-icon="terminal"></i>Codex CLI</span
+              ><button
+                class="primary"
+                title="Review request"
+                data-icon="arrow-up"
+                id="send"
+              ></button>
+            </div>
+          </form>
+          <small>Review what’s sent before each request.</small>
+        </footer>
+      </aside>
+    </main>
+    <dialog id="dialog"></dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
