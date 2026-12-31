@@ -13,13 +13,15 @@ import {
 import { drafting } from './drawing.js'
 import { walkthrough } from './walk.js'
 
+// The CLI bridge only serves the editor at the loopback root.
+const local = location.hostname === '127.0.0.1' && location.pathname === '/'
 const $ = (selector) => document.querySelector(selector)
 const all = (selector) => [...document.querySelectorAll(selector)]
 const show = (selector, visible) => $(selector).toggleAttribute('hidden', !visible)
 const text = (selector, value) => ($(selector).textContent = value)
 const icons = () =>
   all('[data-icon]').forEach((el) => {
-    el.style.setProperty('--icon', `url("/icons/${el.dataset.icon}.svg")`)
+    el.style.setProperty('--icon', `url("./icons/${el.dataset.icon}.svg")`)
     if (el.title) el.setAttribute('aria-label', el.title)
   })
 const history = [],
@@ -145,8 +147,8 @@ function render(reset = true, landing = false) {
   $('#walk').classList.toggle('active', walking)
   $('#plan').classList.toggle('active', !walking)
   $('#files').disabled = !!review
-  $('#send').disabled = busy || !!review
-  $('textarea').disabled = busy || !!review
+  $('#send').disabled = !local || busy || !!review
+  $('textarea').disabled = !local || busy || !!review
   if (walking) {
     selected = (current() || rooms()[0]).id
     chooseTool('select')
@@ -364,7 +366,16 @@ function assistant(open) {
   show('aside', open)
   $('#toggle').setAttribute('aria-expanded', String(open))
 }
-$('#toggle').onclick = () => assistant($('aside').hidden)
+$('#toggle').onclick = () => {
+  if (local) return assistant($('aside').hidden)
+  modal(`<h2>Assistant runs locally</h2>
+    <p>To ask Codex for layout changes, run House Planner on your computer with the Codex CLI.</p>
+    <p>You can edit the plan and walk through it here. Your saved plan stays in this browser and won’t transfer to the local app.</p>
+    <div class="actions">
+      <a href="https://github.com/webdevcody/house-planner#run-locally" target="_blank" rel="noopener noreferrer">Local setup instructions</a>
+      <button id="cancel" class="primary">Back to planner</button>
+    </div>`)
+}
 $('#collapse').onclick = () => assistant(false)
 document.addEventListener('keydown', (e) => {
   if ($('#dialog').open || e.target.matches('input,textarea')) return
@@ -471,7 +482,7 @@ async function send(request, base) {
 }
 $('#composer').onsubmit = (e) => {
   e.preventDefault()
-  if (busy || review) return
+  if (!local || busy || review) return
   const prompt = composer.value.trim()
   if (!prompt) return composer.focus()
   const request = { prompt, selected, floor, plan },
@@ -499,7 +510,11 @@ all('[data-prompt]').forEach(
       composer.focus()
     }),
 )
+if (!local) {
+  $('#toggle').title = 'Assistant runs locally'
+  $('#toggle').setAttribute('aria-haspopup', 'dialog')
+}
 icons()
 chooseTool('select')
-assistant(innerWidth > 950)
+if (local) assistant(innerWidth > 950)
 render()

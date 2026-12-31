@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import { readdir, readFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname } from 'node:path'
+import { chromium } from 'playwright-core'
+
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain',
+}
+const prefix = '/house-planner/'
+const files = new Map()
+for (const name of await readdir('dist', { recursive: true })) {
+  if (name === 'icons') continue
+  assert.match(
+    name,
+    /^(index\.html|app\.css|(app|model|drawing|walk|three\.core|three\.module)\.js|manrope\.woff2|LICENSES\.txt|icons\/[\w-]+\.svg)$/,
+  )
+  files.set(prefix + name, await readFile(`dist/${name}`))
+}
+assert.ok(files.has(prefix + 'LICENSES.txt'))
+const site = createServer((req, res) => {
+  const path = req.url === prefix ? prefix + 'index.html' : req.url
+  if (req.method !== 'GET' || !files.has(path)) return res.writeHead(404).end()
+  res.writeHead(200, { 'Content-Type': types[extname(path)] })
+  res.end(files.get(path))
+})
+
+let browser
+try {
+  await new Promise((resolve) => site.listen(0, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${site.address().port}${prefix}`
+  browser = await chromium.launch({
+    ...(process.env.CHROME_PATH
+      ? { executablePath: process.env.CHROME_PATH }
+      : { channel: 'chrome' }),
+    args: ['--enable-unsafe-swiftshader'],
+  })
+  const page = await browser.newPage()
+  page.setDefaultTimeout(7000)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('requestfailed', (request) => errors.push(request.url()))
+  page.on('response', (response) => {
+    if (!response.ok() || !response.url().startsWith(url)) errors.push(response.url())
+  })
+  const click = (selector) => page.locator(selector).click()
+  const response = await page.goto(url)
+  assert.equal(response.status(), 200)
+  assert.equal(await page.locator('link[rel="icon"]').evaluate((el) => el.href), url + 'icons/house.svg')
+  await click('#toggle')
+  await page.getByRole('heading', { name: 'Assistant runs locally' }).waitFor()
+  assert.equal(await page.isVisible('#composer'), false)
+  await click('#cancel')
+  await page.getByText('Living room', { exact: true }).click()
+  await page.fill('#name', 'Studio')
+  await click('#inspector .primary')
+  await page.reload()
+  await page.getByText('Studio', { exact: true }).waitFor()
+  await click('#walk')
+  await page.waitForSelector('#scene canvas')
+  assert.match(await page.textContent('#stats'), /Studio/)
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => document.querySelector('#stats').textContent.includes('Kitchen'))
+  await page.keyboard.up('w')
+  await click('#plan')
+  await page.waitForSelector('#drawing')
+  await page.setViewportSize({ width: 390, height: 755 })
+  await click('#toggle')
+  await page.getByRole('link', { name: 'Local setup instructions' }).waitFor()
+  await click('#cancel')
+  assert.equal(await page.isVisible('#dialog'), false)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
+  assert.deepEqual(errors, [])
+  console.log('PASS Pages subpath, local-only Assistant, editing, reload and 3D walkthrough')
+} finally {
+  await browser?.close()
+  site.close()
+}

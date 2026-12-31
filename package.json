@@ -8,8 +8,10 @@
   },
   "scripts": {
     "start": "node server.js",
+    "build": "node build-pages.js",
     "test": "node --test test/*.test.js",
-    "test:ui": "node test/browser.js"
+    "test:ui": "node test/browser.js",
+    "test:pages": "node test/pages.js"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",

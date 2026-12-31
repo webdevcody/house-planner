@@ -2,6 +2,12 @@
 
 A local floor-plan editor with a first-person walkthrough and optional Codex CLI proposals. No hosted account, in-app API keys or build step. This pilot explores layouts, not construction drawings.
 
+## GitHub Pages
+
+[Open House Planner](https://webdevcody.github.io/house-planner/) to edit in 2D and walk in 3D. Assistant requires the [local app](#run-locally). Browser saves do not sync between Pages and the local app.
+
+Select **Settings → Pages → Source → GitHub Actions** once. Each push to `main`, including a merged pull request, runs the checks below. Only the tested `dist/` directory is deployed. It contains browser assets and their licenses, not the Node server or Codex CLI bridge. A queued deployment skips publication if `main` has moved on.
+
 ## Run locally
 
 Use macOS or Linux with Node.js 22.14+ (tested on Node 24) and a recent WebGL 2 browser. Extract the ZIP, open a terminal in the directory containing `package.json`, then run:
@@ -37,6 +43,8 @@ For chat, install the current [Codex CLI](https://developers.openai.com/codex/cl
 ```sh
 npm test
 npm run test:ui
+npm run build
+npm run test:pages
 ```
 
-The browser suite requires installed Google Chrome. Set `CHROME_PATH` to an absolute Chromium executable path if needed. Tests run on ephemeral loopback ports with an isolated PATH and test-only CLI fixture. They never use your Codex login. The fixture is not enabled by `npm start`.
+The browser suites require installed Google Chrome. Set `CHROME_PATH` to an absolute Chromium executable path if needed. Local app tests run on ephemeral loopback ports with an isolated PATH and test-only CLI fixture. They never use your Codex login. The fixture is not enabled by `npm start`. The Pages test serves just the built site under `/house-planner/` without the local API.
