@@ -1,6 +1,6 @@
 @font-face {
   font-family: Manrope;
-  src: url(/manrope.woff2);
+  src: url(./manrope.woff2);
   font-weight: 200 800;
   font-display: swap;
 }
@@ -606,6 +606,10 @@ dialog blockquote {
 dialog .actions {
   margin-top: 18px;
   flex-wrap: wrap;
+}
+dialog a {
+  color: var(--brand);
+  font-weight: 700;
 }
 @media (max-width: 950px) {
   aside {
